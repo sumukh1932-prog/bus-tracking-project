@@ -1,36 +1,37 @@
-# server.py
 from flask import Flask, request, jsonify
 from flask_cors import CORS
+import os
 
 app = Flask(__name__)
 CORS(app)
 
-# Store live bus data
-bus_data = {}
+# Dictionary to store bus data
+buses = {}
 
 @app.route('/update_bus', methods=['POST'])
 def update_bus():
-    """Receive updates from bus_simulator"""
     data = request.get_json()
-    bus_name = data.get('bus_name')
+    bus_id = data.get('bus_id')
+    latitude = data.get('latitude')
+    longitude = data.get('longitude')
+    passengers = data.get('passengers')
 
-    if bus_name:
-        bus_data[bus_name] = {
-            "lat": data.get('lat'),
-            "lon": data.get('lon'),
-            "passengers": data.get('passengers')
+    if bus_id:
+        buses[bus_id] = {
+            "latitude": latitude,
+            "longitude": longitude,
+            "passengers": passengers
         }
-        print(f"✅ Updated {bus_name}: {bus_data[bus_name]}")
-        return jsonify({"status": "success"}), 200
-
-    return jsonify({"error": "bus_name missing"}), 400
+        return jsonify({"status": "success", "message": f"Bus {bus_id} updated."})
+    else:
+        return jsonify({"status": "error", "message": "bus_id missing"}), 400
 
 
 @app.route('/get_buses', methods=['GET'])
 def get_buses():
-    """Return all live bus data"""
-    return jsonify(bus_data)
+    return jsonify(buses)
 
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port, debug=True)
